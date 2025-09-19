@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Chucky ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Pantalla de entrada */
+        .entrada-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: all 1s ease-in-out;
+        }
+        
+        .entrada-screen.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+        
+        .entrada-content {
+            text-align: center;
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.05); filter: brightness(1.1); }
+        }
+        
+        .entrada-message {
+            font-size: 2em;
+            color: #8e2de2;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+            animation: rainbow 3s infinite;
+        }
+        
+        @keyframes rainbow {
+            0% { color: #8e2de2; }
+            33% { color: #e91e63; }
+            66% { color: #ff6b6b; }
+            100% { color: #8e2de2; }
+        }
+        
+        .entrada-btn {
+            padding: 20px 40px;
+            font-size: 1.3em;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .entrada-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.6);
+        }
+        
+        /* Corazones flotantes en entrada */
+        .entrada-hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .entrada-heart {
+            position: absolute;
+            font-size: 30px;
+            animation: floatEntry 4s infinite linear;
+        }
+        
+        @keyframes floatEntry {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Estilos de la carta (ocultos inicialmente) */
+        .main-content {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease-in-out 1s;
+        }
+        
+        .main-content.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Animación de corazones flotantes */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+            50% { transform: translateY(-100px) rotate(180deg); opacity: 1; }
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(255, 182, 193, 0.7);
+            animation: float 6s infinite ease-in-out;
+        }
+        
+        .heart:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .heart:nth-child(2) { left: 20%; animation-delay: 1s; }
+        .heart:nth-child(3) { left: 30%; animation-delay: 2s; }
+        .heart:nth-child(4) { left: 40%; animation-delay: 3s; }
+        .heart:nth-child(5) { left: 50%; animation-delay: 4s; }
+        .heart:nth-child(6) { left: 60%; animation-delay: 5s; }
+        .heart:nth-child(7) { left: 70%; animation-delay: 6s; }
+        .heart:nth-child(8) { left: 80%; animation-delay: 7s; }
+        .heart:nth-child(9) { left: 90%; animation-delay: 8s; }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .love-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .love-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 182, 193, 0.1), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .title {
+            font-size: 2.5em;
+            color: #8e2de2;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 10px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* ESTILOS DEL CARRUSEL */
+        .carousel-container {
+            position: relative;
+            z-index: 2;
+            margin: 30px 0;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .carousel {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            border-radius: 20px;
+        }
+
+        .carousel-slides {
+            display: flex;
+            width: 400%;
+            height: 100%;
+            transition: transform 0.8s ease-in-out;
+        }
+
+        .carousel-slide {
+            width: 25%;
+            height: 100%;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        .carousel-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .carousel-caption {
+            font-size: 1.1em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Indicadores del carrusel */
+        .carousel-indicators {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 3;
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: white;
+            transform: scale(1.2);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Botones de navegación */
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            color: #8e2de2;
+            transition: all 0.3s ease;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-nav:hover {
+            background: white;
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .carousel-nav.prev {
+            left: 15px;
+        }
+
+        .carousel-nav.next {
+            right: 15px;
+        }
+
+        /* Título del carrusel */
+        .carousel-title {
+            text-align: center;
+            font-size: 1.5em;
+            color: #8e2de2;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .letter-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .paragraph {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 25px;
+            text-align: justify;
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        .paragraph:nth-child(odd) {
+            animation-delay: 0.2s;
+        }
+        
+        .paragraph:nth-child(even) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .highlight {
+            color: #8e2de2;
+            font-weight: bold;
+        }
+        
+        .emoji {
+            font-size: 1.2em;
+            margin: 0 3px;
+        }
+        
+        .final-declaration {
+            background: linear-gradient(135deg, #8e2de2, #4a00e0);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(142, 45, 226, 0.3);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .signature {
+            font-size: 1.5em;
+            color: #8e2de2;
+            font-style: italic;
+            font-weight: bold;
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .carousel {
+                height: 300px;
+            }
+            
+            .carousel-nav {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            
+            .carousel-nav.prev {
+                left: 10px;
+            }
+            
+            .carousel-nav.next {
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Audio de fondo -->
+    <audio id="musicaFondo" loop>
+        <source src="musica-romantica-fondo.mp3" type="audio/mpeg">
+        Tu navegador no soporta audio.
+    </audio>
+
+    <!-- Pantalla de entrada -->
+    <div class="entrada-screen" id="entradaScreen">
+        <div class="entrada-hearts">
+            <div class="entrada-heart" style="left: 10%; animation-delay: 0s;">💖</div>
+            <div class="entrada-heart" style="left: 20%; animation-delay: 0.5s;">💕</div>
+            <div class="entrada-heart" style="left: 30%; animation-delay: 1s;">💗</div>
+            <div class="entrada-heart" style="left: 40%; animation-delay: 1.5s;">💝</div>
+            <div class="entrada-heart" style="left: 50%; animation-delay: 2s;">💖</div>
+            <div class="entrada-heart" style="left: 60%; animation-delay: 2.5s;">💕</div>
+            <div class="entrada-heart" style="left: 70%; animation-delay: 3s;">💗</div>
+            <div class="entrada-heart" style="left: 80%; animation-delay: 3.5s;">💝</div>
+            <div class="entrada-heart" style="left: 90%; animation-delay: 4s;">💖</div>
+        </div>
+        
+        <div class="entrada-content">
+            <div class="entrada-message">
+                Mi cielo ❤️😘, mi Chucky 🥺❤️, solo dale clic sii
+            </div>
+            <button class="entrada-btn" onclick="mostrarCarta()">
+                Abrir mi corazón 💝
+            </button>
+        </div>
+    </div>
+    
+    <!-- Contenido principal de la carta -->
+    <div class="main-content" id="mainContent">
+        <!-- Corazones flotantes -->
+        <div class="heart">💖</div>
+        <div class="heart">💕</div>
+        <div class="heart">💗</div>
+        <div class="heart">💝</div>
+        <div class="heart">💖</div>
+        <div class="heart">💕</div>
+        <div class="heart">💗</div>
+        <div class="heart">💝</div>
+        <div class="heart">💖</div>
+        
+        <div class="container">
+            <div class="love-card">
+                <div class="header">
+                    <h1 class="title">Mi Chucky</h1>
+                    <p class="subtitle">Dame tu mano que quiero comer todas las comidas posibles, lo que tanto amamos🥺 tu y yo</p>
+                </div>
+
+
+                
+                <div class="letter-content">
+                    <p class="paragraph">
+                        <span class="highlight">Mi Chucky</span>, traté de alejarme, en serio, lo intenté <span class="emoji">😔</span>. Pensé que era lo mejor para ambos. Porque cada vez que discutíamos sentía que podía hacerte daño, sentía que aparecían fantasmas del pasado que me perseguían <span class="emoji">👻</span>. En esos momentos todo se volvía oscuro dentro de mí <span class="emoji">🌑</span>.
+                    </p>
+                    
+                    <p class="paragraph">
+                        En serio que me esforcé mucho por alejarme, <span class="highlight">mi Chucky</span>, pero no puedo dejar de pensar en ti <span class="emoji">💭</span>, y lo único que entiendo con claridad es que te amo muchísimo y daría mi vida por ti <span class="emoji">❤️💯</span>.
+                    </p>
+                    
+                    <p class="paragraph">
+                        Siempre fui terco <span class="emoji">🥺😭</span>. Odiaba el machismo y, sin darme cuenta, lo tenía dentro de mí <span class="emoji">😞</span>. Con ello te hacía daño sin percatarme. Por culpa de esas actitudes machistas, no podía ni siquiera darte un detalle como se debe <span class="emoji">😭💔</span>. En vez de abrazarte y apoyarte para resolver un problema, me fui egoístamente <span class="emoji">😔</span>.
+                    </p>
+                    
+                    <p class="paragraph">
+                        Estoy decidido a sacar de mí esa cobardía y ese machismo, y a abrirme profundamente para amarte como te mereces, <span class="highlight">mi Chucky</span> <span class="emoji">💪❤️</span>. Lo demostraré con acciones, no solo con palabras <span class="emoji">✨</span>, porque realmente quiero ese viaje del que tanto hablamos <span class="emoji">✈️🌍</span>. Quiero envejecer contigo como tanto soñábamos <span class="emoji">👫👴👵</span>, quiero seguir comiendo chaufa salvaje <span class="emoji">🍜😋</span>, quiero seguir compartiendo esas risas y carcajadas que tanto disfrutábamos <span class="emoji">🥺😭💕</span>. Realmente lo quiero todo, quiero comer ese ajinomen 🥺 sé que aun estamos a tiempo <span class="emoji">🙏</span>.
+                    </p>
+                    
+                    <p class="paragraph">
+                        Sé que soy egoísta al pedirte otra oportunidad cuando ya tuve infinidad de ellas <span class="emoji">😞</span>, y ahora, como cualquier persona, seguramente te preguntarás qué me asegura que esta vez será diferente <span class="emoji">🤔</span>. Solo quiero que conozcas lo mas profundo de mi amor y lo lograré con acciones, <span class="highlight">mi Chucky</span> <span class="emoji">💝</span>. Porque también quiero ser detallista contigo <span class="emoji">🎁💐</span>. Lo digo porque las veces que te di algún detalle, se sentía tan bien cuando me mirabas con esos ojitos llenos de amor <span class="emoji">😍✨</span>. Muchas veces quería repetirlo, pero la vergüenza y el machismo me consumían <span class="emoji">😔</span>. Odiaba el machismo y, sin darme cuenta, lo tenía dentro de mí, permitiendo que te hiciera daño <span class="emoji">💔</span>.
+                    </p>
+                    
+                    <div class="final-declaration">
+                        <p style="font-size: 1.3em; font-weight: bold;">
+                          Solo le pido Diosito que no haga cumplir nuestras promesas y no dejar aun lado🥺,volveré a enamorarte mucho más, <span class="highlight" style="color: #FFB6C1;">mi Chucky</span> <span class="emoji">🙏💕</span>, porque quiero ese futuro que siempre imaginé a tu lado, quiero la estabilidad contigo  de lo que tanto hablabamos <span class="emoji">😭🥺💍👨‍👩‍👧‍👦</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- CARRUSEL DE FOTOS - AL FINAL -->
+                <div class="carousel-title">Mi niña💕</div>
+                <div class="carousel-container">
+                    <div class="carousel">
+                        <div class="carousel-slides" id="carouselSlides">
+                            <div class="carousel-slide">
+                                <img src="foto1.jpg" alt="Nuestro primer momento">
+                                <div class="carousel-overlay">
+                                    <div class="carousel-caption"> Vuelve a comer Chaufa salvaje cariño 🥺😭</div>
+                                </div>
+                            </div>
+                            <div class="carousel-slide">
+                                <img src="foto2.jpg" alt="Momentos felices">
+                                <div class="carousel-overlay">
+                                    <div class="carousel-caption">Te llevare ami pueblito</div>
+                                </div>
+                            </div>
+                            <div class="carousel-slide">
+                                <img src="foto3.jpg" alt="Nuestro amor">
+                                <div class="carousel-overlay">
+                                    <div class="carousel-caption">Mi chucky</div>
+                                </div>
+                            </div>
+                            <div class="carousel-slide">
+                                <img src="foto4.jpg" alt="Juntos para siempre">
+                                <div class="carousel-overlay">
+                                    <div class="carousel-caption">Mi chucky</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botones de navegación -->
+                        <button class="carousel-nav prev" onclick="cambiarSlide(-1)">❮</button>
+                        <button class="carousel-nav next" onclick="cambiarSlide(1)">❯</button>
+
+                        <!-- Indicadores -->
+                        <div class="carousel-indicators">
+                            <div class="indicator active" onclick="irASlide(0)"></div>
+                            <div class="indicator" onclick="irASlide(1)"></div>
+                            <div class="indicator" onclick="irASlide(2)"></div>
+                            <div class="indicator" onclick="irASlide(3)"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="footer">
+                    <p class="signature">TE AMO, REALMETE TE AMO, ESTE TIPO EGUISTA TE AMA, QUIERO QUE CONOZCAS MI PUEBLO EL QUE SIMPRE ME IMAGINÉ SUBIR CERROS CONTIGO 🥺😭💖</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const musicaFondo = document.getElementById('musicaFondo');
+        musicaFondo.volume = 0.4; // volumen bajo
+
+        function mostrarCarta() {
+            const entradaScreen = document.getElementById('entradaScreen');
+            const mainContent = document.getElementById('mainContent');
+            
+            // Reproducir música al hacer clic
+            musicaFondo.play().catch(e => console.log("Reproducción bloqueada hasta interacción"));
+
+            entradaScreen.classList.add('hidden');
+            setTimeout(() => {
+                mainContent.classList.add('show');
+                // Iniciar el carrusel automático después de mostrar la carta
+                setTimeout(() => {
+                    iniciarCarruselAutomatico();
+                }, 2000);
+            }, 1000);
+        }
+
+        // corazones flotantes aleatorios
+        function crearCorazonAleatorio() {
+            const corazones = ['💖', '💕', '💗', '💝'];
+            const corazon = document.createElement('div');
+            corazon.className = 'entrada-heart';
+            corazon.textContent = corazones[Math.floor(Math.random() * corazones.length)];
+            corazon.style.left = Math.random() * 100 + '%';
+            corazon.style.animationDelay = Math.random() * 2 + 's';
+            
+            document.querySelector('.entrada-hearts').appendChild(corazon);
+            setTimeout(() => corazon.remove(), 4000);
+        }
+        setInterval(crearCorazonAleatorio, 500);
+
+        // FUNCIONES DEL CARRUSEL
+        let slideActual = 0;
+        let intervaloCarrusel;
+        const totalSlides = 4;
+
+        function mostrarSlide(indice) {
+            const slides = document.getElementById('carouselSlides');
+            const indicadores = document.querySelectorAll('.indicator');
+            
+            // Asegurar que el índice esté en el rango correcto
+            if (indice >= totalSlides) slideActual = 0;
+            else if (indice < 0) slideActual = totalSlides - 1;
+            else slideActual = indice;
+            
+            // Mover el carrusel
+            slides.style.transform = `translateX(-${slideActual * 25}%)`;
+            
+            // Actualizar indicadores
+            indicadores.forEach((indicator, i) => {
+                indicator.classList.toggle('active', i === slideActual);
+            });
+        }
+
+        function cambiarSlide(direccion) {
+            mostrarSlide(slideActual + direccion);
+            reiniciarCarruselAutomatico();
+        }
+
+        function irASlide(indice) {
+            mostrarSlide(indice);
+            reiniciarCarruselAutomatico();
+        }
+
+        function siguienteSlide() {
+            mostrarSlide(slideActual + 1);
+        }
+
+        function iniciarCarruselAutomatico() {
+            intervaloCarrusel = setInterval(siguienteSlide, 4000); // Cambiar cada 4 segundos
+        }
+
+        function detenerCarruselAutomatico() {
+            if (intervaloCarrusel) {
+                clearInterval(intervaloCarrusel);
+            }
+        }
+
+        function reiniciarCarruselAutomatico() {
+            detenerCarruselAutomatico();
+            iniciarCarruselAutomatico();
+        }
+
+        // Pausar el carrusel automático cuando el mouse está sobre él
+        document.querySelector('.carousel-container').addEventListener('mouseenter', detenerCarruselAutomatico);
+        document.querySelector('.carousel-container').addEventListener('mouseleave', iniciarCarruselAutomatico);
+
+        // Inicializar el carrusel
+        document.addEventListener('DOMContentLoaded', () => {
+            mostrarSlide(0);
+        });
+    </script>
+</body>
+</html>
